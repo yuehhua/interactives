@@ -341,7 +341,7 @@ window.LESSON = {
     route.reverse()
     return best[dst], route
 `,
-      reflect: 'In one sentence: the recurrence is the same one you used in the table: best[v] is the minimum over roads into v. Why is this the move from "try everything" to "solve each stop once"? (Next week: rod cutting.)',
+      reflect: 'In one sentence: the recurrence is the same one you used in the table: best[v] is the minimum over roads into v. Why is this the move from "try everything" to "solve each stop once"?',
       demo: `DEMO_ARGS = ({('src', 'A'): 1, ('src', 'B'): 3, ('A', 'C'): 5, ('A', 'dst'): 9, ('B', 'C'): 2, ('B', 'dst'): 4, ('C', 'dst'): 6}, ['src', 'A', 'B', 'C', 'dst'], 'src', 'dst')`,
       viz: { pointers: [], lists: [] },
       tests: routeCommon + generalTests,

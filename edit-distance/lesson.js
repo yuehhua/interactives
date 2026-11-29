@@ -27,7 +27,7 @@ def _ed(ns, a, b, known=None):
         raise AssertionError(f"edit_distance({a!r}, {b!r}) = {got}; the cheapest edit script costs {want}.")
 
 def t_kitten(ns): _ed(ns, "KITTEN", "SITTING", 3)
-def t_ward(ns): _ed(ns, "GATTACA", "GACTTGCA", 2)
+def t_gattaca(ns): _ed(ns, "GATTACA", "GACTTGCA", 2)
 def t_all(ns):
     for a, b, k in PAIRS: _ed(ns, a, b, k)
 def t_empty(ns):
@@ -44,30 +44,30 @@ def t_perf(ns): _ed(ns, dna(1, 150), dna(2, 150))
 const ED_BASIC = ED_COMMON + `
 TESTS = [
     ("KITTEN to SITTING costs 3", "basic", t_kitten),
-    ("ward isolates GATTACA to GACTTGCA costs 2", "basic", t_ward),
+    ("GATTACA to GACTTGCA costs 2", "basic", t_gattaca),
     ("nine mixed pairs", "basic", t_all),
     ("empty strand: only inserts or deletes", "edge", t_empty),
     ("identical strands cost 0", "edge", t_same),
     ("the distance is symmetric", "edge", t_sym),
-    ("two 150-base isolates fill a 151 x 151 table", "perf", t_perf, 700000),
+    ("two 150-letter strings fill a 151 x 151 table", "perf", t_perf, 700000),
 ]
 `;
 const ED_MEMO = ED_COMMON + `
 TESTS = [
     ("KITTEN to SITTING costs 3", "basic", t_kitten),
-    ("ward isolates GATTACA to GACTTGCA costs 2", "basic", t_ward),
+    ("GATTACA to GACTTGCA costs 2", "basic", t_gattaca),
     ("nine mixed pairs", "basic", t_all),
     ("empty strand: only inserts or deletes", "edge", t_empty),
-    ("two 150-base isolates in under a million lines", "perf", t_perf, 1500000),
+    ("two 150-letter strings in under a million lines", "perf", t_perf, 1500000),
 ]
 `;
 window.LESSON = {
   id: 'edit-distance',
-  title: 'Edit Distance: How Far Apart Are Two Strands?',
+  title: 'Edit Distance: How Far Apart Are Two Strings?',
   topic: 'Dynamic programming',
-  intro: `January's isolate was <code>GATTACA</code>; today's is <code>GACTTGCA</code>. Relapse of the same strain, or a new
-    one? <b>Edit distance</b> counts the fewest single-letter <b>inserts, deletes and substitutions</b> that turn one
-    strand into the other. The number of edit scripts is astronomical; the number of <i>prefix pairs</i> is only
+  intro: `How far is <code>KITTEN</code> from <code>SITTING</code>? Or <code>GATTACA</code> from <code>GACTTGCA</code>?
+    <b>Edit distance</b> counts the fewest single-letter <b>inserts, deletes and substitutions</b> that turn one
+    string into the other. The number of edit scripts is astronomical; the number of <i>prefix pairs</i> is only
     <i>m</i>&times;<i>n</i>.`,
   levels: [
     {
@@ -135,8 +135,8 @@ window.LESSON = {
       id: 'memo',
       title: 'Naive recursion versus the table',
       entry: 'edit_distance',
-      brief: `The recursion below is correct, and it recomputes the same prefix pairs over and over, so two 150-base
-        isolates would take longer than the universe. Add <b>memoization</b>: look the pair up before computing, and
+      brief: `The recursion below is correct, and it recomputes the same prefix pairs over and over, so two 150-letter
+        strings would take longer than the universe. Add <b>memoization</b>: look the pair up before computing, and
         remember the answer after. Then press <b>Measure</b> and compare with the plain recursion.`,
       hints: [
         'The key is the pair <code>(i, j)</code>. A dict from pairs to answers is enough.',

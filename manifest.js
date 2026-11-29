@@ -274,8 +274,8 @@ window.MANIFEST = [
     "id": "knapsack-dp",
     "path": "knapsack-dp/",
     "topic": "Dynamic programming",
-    "title": "0-1 Knapsack: The Relief Pallet",
-    "blurb": "Load a 200 kg relief pallet: fill the take-or-leave table, trace back which crates fly, and see why greedy by ratio gets 640 instead of 880.",
+    "title": "0-1 Knapsack: The Moving Truck",
+    "blurb": "Pack a moving truck with 200 kg of room: fill the take-or-leave table, trace back which items go, and see why greedy by ratio gets $640 instead of $880.",
     "levelIds": [
       "cell",
       "traceback",
@@ -283,11 +283,45 @@ window.MANIFEST = [
     ]
   },
   {
+    "id": "coin-change-dp",
+    "path": "coin-change-dp/",
+    "topic": "Dynamic programming",
+    "title": "Coin Change: The Table That Pays $6 with Two Coins",
+    "blurb": "Greedy pays $6 with three coins of 1, 3, 4; the table pays it with two. Fill one cell per amount, trace back the coins, then replace the greedy cashier.",
+    "levelIds": [
+      "fill",
+      "coins",
+      "greedy"
+    ]
+  },
+  {
+    "id": "subset-sum",
+    "path": "subset-sum/",
+    "topic": "Dynamic programming",
+    "title": "Subset Sum: Yes or No in a Table",
+    "blurb": "Can 1, 5, 11, 5 split into two equal piles? Fill a yes/no knapsack table, then fix a one-row version that uses a number twice.",
+    "levelIds": [
+      "fill",
+      "split"
+    ]
+  },
+  {
+    "id": "target-sum",
+    "path": "target-sum/",
+    "topic": "Dynamic programming",
+    "title": "Target Sum: Counting Instead of Yes/No",
+    "blurb": "How many ways do signs on five 1s make 3? Turn signs into a subset, then count with the subset-sum table, + in place of or.",
+    "levelIds": [
+      "count",
+      "signs"
+    ]
+  },
+  {
     "id": "lcs",
     "path": "lcs/",
     "topic": "Dynamic programming",
     "title": "Longest Common Subsequence: Fill the Table",
-    "blurb": "Fill the common-subsequence table for two DNA strands, walk back to print the shared strand, then fix a mismatch rule that forgets a neighbour.",
+    "blurb": "Fill the common-subsequence table for two strings, walk back to print the shared letters, then fix a mismatch rule that forgets a neighbour.",
     "levelIds": [
       "fill",
       "trace",
@@ -298,12 +332,24 @@ window.MANIFEST = [
     "id": "edit-distance",
     "path": "edit-distance/",
     "topic": "Dynamic programming",
-    "title": "Edit Distance: How Far Apart Are Two Strands?",
-    "blurb": "Count the fewest inserts, deletes and substitutions between two isolates, fix a match that is not free, then memoise a recursion that would outlive the universe.",
+    "title": "Edit Distance: How Far Apart Are Two Strings?",
+    "blurb": "Count the fewest inserts, deletes and substitutions between two strings, fix a match that is not free, then memoise a recursion that would outlive the universe.",
     "levelIds": [
       "fill",
       "free-match",
       "memo"
+    ]
+  },
+  {
+    "id": "global-alignment",
+    "path": "global-alignment/",
+    "topic": "Dynamic programming",
+    "title": "Global Alignment: Score Instead of Count",
+    "blurb": "Score columns +1, -1, -2: fill the alignment table, trace back the two gapped rows, then fix base cases that make end gaps free.",
+    "levelIds": [
+      "fill",
+      "trace",
+      "free-ends"
     ]
   },
   {

@@ -40,7 +40,7 @@ def t_perf(ns): _len(ns, *LONG[0])
 
 TESTS = [
     ("CLRS Figure 14.8: ABCBDAB vs BDCABA = 4", "basic", t_clrs),
-    ("ward strands GATTACA vs GACTTGCA", "basic", t_dna),
+    ("GATTACA vs GACTTGCA", "basic", t_dna),
     ("nine mixed pairs", "basic", t_all),
     ("an empty strand has nothing in common", "edge", t_empty),
     ("no shared letter gives 0", "edge", t_none),
@@ -71,7 +71,7 @@ def t_perf(ns): _str(ns, *LONG[0])
 
 TESTS = [
     ("CLRS Figure 14.8: any LCS of length 4", "basic", t_clrs),
-    ("ward strands GATTACA vs GACTTGCA", "basic", t_dna),
+    ("GATTACA vs GACTTGCA", "basic", t_dna),
     ("nine mixed pairs", "basic", t_all),
     ("an empty strand: empty answer", "edge", t_empty),
     ("no shared letter: empty answer", "edge", t_none),
@@ -101,8 +101,8 @@ window.LESSON = {
   id: 'lcs',
   title: 'Longest Common Subsequence: Fill the Table',
   topic: 'Dynamic programming',
-  intro: `Two patients carry strands of DNA. How much do they <b>share</b>, in order, allowing gaps? A
-    <b>common subsequence</b> keeps letters in order but may skip some. Trying every subsequence of one strand is
+  intro: `When are two strings similar? CLRS asks it about two DNA strands: how much do they <b>share</b>, in order,
+    allowing gaps? A <b>common subsequence</b> keeps letters in order but may skip some. Trying every subsequence of one string is
     exponential. Instead we ask one small question for every pair of prefixes, write each answer in a table, and read
     the final answer from the corner.`,
   levels: [

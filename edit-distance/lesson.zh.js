@@ -1,8 +1,8 @@
 window.LESSON_ZH = {
   title: "編輯距離（Edit Distance）：兩段序列相差多遠？",
   topic: "動態規劃",
-  blurb: "計算兩個分離株之間最少的插入、刪除與替換，修好一個不算免費的相符，再替一個壽命比宇宙還長的遞迴加上記憶化。",
-  intro: "一月的分離株是 <code>GATTACA</code>，今天的是 <code>GACTTGCA</code>。是同一菌株復發，還是新的菌株？<b>編輯距離 edit distance</b> 計算把一段序列變成另一段，最少需要幾次單一字母的<b>插入、刪除與替換</b>。編輯方案的數量多得天文數字，而<i>前綴配對</i>的數量只有 <i>m</i>&times;<i>n</i>。",
+  blurb: "計算兩個字串之間最少的插入、刪除與替換，修好一個不算免費的相符，再替一個壽命比宇宙還長的遞迴加上記憶化。",
+  intro: "<code>KITTEN</code> 和 <code>SITTING</code> 差多遠？<code>GATTACA</code> 和 <code>GACTTGCA</code> 呢？<b>編輯距離 edit distance</b> 計算把一個字串變成另一個，最少需要幾次單一字母的<b>插入、刪除與替換</b>。編輯方案的數量多得天文數字，而<i>前綴配對</i>的數量只有 <i>m</i>&times;<i>n</i>。",
   levels: [
     {
       title: "基底情況與遞迴式",
@@ -25,7 +25,7 @@ window.LESSON_ZH = {
     },
     {
       title: "單純遞迴與表格的比較",
-      brief: "下面的遞迴是正確的，但它會一再重算相同的前綴配對，所以兩段 150 個鹼基的分離株所花的時間會比宇宙的壽命還長。請加上<b>記憶化 memoization</b>：計算之前先查這一對，計算之後記住答案。然後按<b>量測</b>，和單純遞迴比較。",
+      brief: "下面的遞迴是正確的，但它會一再重算相同的前綴配對，所以兩個 150 個字母的字串所花的時間會比宇宙的壽命還長。請加上<b>記憶化 memoization</b>：計算之前先查這一對，計算之後記住答案。然後按<b>量測</b>，和單純遞迴比較。",
       hints: [
         "鍵是這一對 <code>(i, j)</code>。用一個從配對對應到答案的字典就夠了。",
         "先檢查：<code>if (i, j) in memo: return memo[(i, j)]</code>。最後儲存：<code>memo[(i, j)] = res</code>。"

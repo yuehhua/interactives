@@ -39,7 +39,7 @@ window.LESSON_ZH = {
         '先讓每個站的 <code>best[v] = INF</code>、<code>best[src] = 0</code>；對於 <code>x == v</code> 的路 <code>(u, x)</code>，比較 <code>best[u] + w</code> 和 <code>best[v]</code>。',
         '用 <code>node = parent[node]</code> 往回走，直到抵達 <code>src</code>。'
       ],
-      reflect: '用一句話說明：這個遞迴式和你填表用的一樣：best[v] 是所有進入 v 的路的最小值。為什麼這就是從「全部試一遍」變成「每個站只解一次」？（下週：切鋼條。）'
+      reflect: '用一句話說明：這個遞迴式和你填表用的一樣：best[v] 是所有進入 v 的路的最小值。為什麼這就是從「全部試一遍」變成「每個站只解一次」？'
     }
   ]
 };
