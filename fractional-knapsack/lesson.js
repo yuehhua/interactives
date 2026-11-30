@@ -1,3 +1,88 @@
+// Knapsack picture for the step-through, read from the function's own variables:
+// items (one bar each, length = weight), (w, v) the item being looked at, room, capacity, and on the
+// 0/1 level the subset in mask. Kilograms already packed are rebuilt from how room shrank step by step.
+const SACK_VIZ = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const COLORS = ['#60a5fa', '#f59e0b', '#a78bfa', '#34d399', '#f472b6', '#fb7185', '#22d3ee', '#a3e635'];
+  const pair = (x) => { const m = /^\((-?[\d.]+), (-?[\d.]+)\)$/.exec(String(x)); return m ? [Number(m[1]), Number(m[2])] : null; };
+  const num = (x) => typeof x === 'number' && Number.isFinite(x);
+  const r1 = (x) => String(Math.round(x * 10) / 10);
+  const add = (parent, tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    parent.append(n);
+    return n;
+  };
+  return function draw(st, prev, ctx) {
+    const V = st.vars, zh = ctx && ctx.zh;
+    const items = V.items && V.items.list ? V.items.list.map(pair) : [];
+    const cap = V.capacity;
+    if (!items.length || items.some((x) => !x) || !num(cap)) return null;
+
+    // kilograms of each item in the bag, and the item being looked at
+    const kg = items.map(() => 0), order = [];
+    const subset = Number.isInteger(V.mask);
+    let cur = -1;
+    const idxOf = (w, v) => items.findIndex(([a, b], k) => a === w && b === v && kg[k] < a);
+    if (subset) {
+      items.forEach(([w], k) => { if (V.mask >> k & 1) { kg[k] = w; order.push(k); } });
+    } else {
+      for (let j = 1; j <= ctx.i; j++) {
+        const a = ctx.snaps[j - 1].vars, b = ctx.snaps[j].vars;
+        if (ctx.snaps[j].fn !== st.fn || ctx.snaps[j - 1].fn !== st.fn) continue;
+        if (num(a.room) && num(b.room) && b.room < a.room && a.w === b.w && a.v === b.v) {
+          const k = idxOf(b.w, b.v);
+          if (k >= 0) { kg[k] += a.room - b.room; if (!order.includes(k)) order.push(k); }
+        }
+      }
+      if (!st.ret && num(V.w) && num(V.v)) cur = items.findIndex(([a, b]) => a === V.w && b === V.v);
+    }
+    const packedKg = kg.reduce((x, y) => x + y, 0);
+    const packedVal = kg.reduce((x, k, j) => x + (items[j][1] * k) / items[j][0], 0);
+
+    const W = 400, rowH = 36, top = 14, H = Math.max(top + items.length * rowH + 12, 220);
+    const maxW = Math.max(...items.map(([w]) => w));
+    const barX = 96, barMax = 170, sx = barMax / maxW;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'gviz sack');
+
+    items.forEach(([w, v], k) => {
+      const y = top + k * rowH, col = COLORS[k % COLORS.length];
+      add(svg, 'text', { x: 4, y: y + 9, class: 'w lab' }, `${w} kg, $${v}`);
+      add(svg, 'text', { x: 4, y: y + 23, class: 'w lab' }, `$${r1(v / w)}/kg`);
+      add(svg, 'rect', { x: barX, y: y + 4, width: w * sx, height: 22, rx: 3, class: 'item' + (k === cur ? ' cur' : '') });
+      if (kg[k] > 0) add(svg, 'rect', { x: barX, y: y + 4, width: kg[k] * sx, height: 22, rx: 3, style: `fill:${col}` });
+      add(svg, 'rect', { x: barX, y: y + 4, width: w * sx, height: 22, rx: 3, class: 'frame' + (k === cur ? ' cur' : '') });
+      if (kg[k] > 0) add(svg, 'text', { x: barX + w * sx + 6, y: y + 15, class: 'w took' }, kg[k] === w ? (zh ? '全拿' : 'all') : `${r1(kg[k])} kg`);
+    });
+
+    // the bag: capacity is the frame; layers stack from the bottom in packing order
+    const bagX = 318, bagW = 58, bot = H - 36;
+    const all = items.reduce((x, [w]) => x + w, 0);
+    const sy = Math.min((H - 70) / cap, (bot - 8) / Math.max(cap, subset ? all : cap));
+    let yb = bot;
+    for (const k of order) {
+      const h = kg[k] * sy;
+      add(svg, 'rect', { x: bagX, y: yb - h, width: bagW, height: h, style: `fill:${COLORS[k % COLORS.length]}`, class: 'layer' });
+      if (h > 12) add(svg, 'text', { x: bagX + bagW / 2, y: yb - h / 2, class: 'w inbag' }, `${r1(kg[k])}`);
+      yb -= h;
+    }
+    const over = packedKg > cap + 1e-9;
+    add(svg, 'path', { d: `M${bagX} ${bot - cap * sy} V${bot} H${bagX + bagW} V${bot - cap * sy}`, class: 'bag' + (over ? ' over' : '') });
+    add(svg, 'line', { x1: bagX - 4, y1: bot - cap * sy, x2: bagX + bagW + 4, y2: bot - cap * sy, class: 'capline' + (over ? ' over' : '') });
+    add(svg, 'text', { x: bagX + bagW / 2, y: bot + 10, class: 'w' + (over ? ' overt' : '') }, `${r1(packedKg)} / ${cap} kg`);
+    add(svg, 'text', { x: bagX + bagW / 2, y: bot + 26, class: 'w val' }, `$${r1(packedVal)}`);
+
+    const box = document.createElement('div'); box.append(svg);
+    const lg = document.createElement('p'); lg.className = 'glegend';
+    lg.textContent = subset
+      ? (zh ? '袋子：mask 選中的物品（整件）· 超過容量變紅' : 'bag: the items in mask, whole · red when over capacity')
+      : (zh ? '長條長度＝重量，上色部分＝已裝的公斤數 · 外框：正在看的 (w, v) · 右邊是袋子' : 'bar length = weight, coloured part = kilograms packed · outlined: the (w, v) being looked at · right: the bag');
+    box.append(lg);
+    return box;
+  };
+})();
 const fracTests = `
 import random
 
@@ -74,7 +159,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: why is it safe to fill the pack with the best-ratio item first? What would you swap if a worse-ratio item were already in the pack?',
       demo: 'DEMO_ARGS = ([(10, 60), (20, 100), (30, 120)], 50)',
-      viz: { pointers: ['w', 'v', 'take', 'room', 'total'], lists: ['items'] },
+      viz: { pointers: [], lists: [], hide: ['items'], draw: SACK_VIZ },
       tests: fracTests,
     },
     {
@@ -99,7 +184,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: give a tiny pair of items where "most valuable first" loses to "best value per kilogram first".',
       demo: 'DEMO_ARGS = ([(10, 60), (20, 100), (30, 120)], 50)',
-      viz: { pointers: ['w', 'v', 'take', 'room', 'total'], lists: ['items'] },
+      viz: { pointers: [], lists: [], hide: ['items'], draw: SACK_VIZ },
       tests: fracTests,
     },
     {
@@ -142,7 +227,7 @@ def best_subset_value(items, capacity):
 `,
       reflect: 'In one sentence: why does splitting an item let the best-ratio rule fill the pack exactly, while all-or-nothing items leave unused room that the rule cannot recover?',
       demo: 'DEMO_ARGS = ([(10, 60), (20, 100), (30, 120)], 50)',
-      viz: { pointers: ['mask', 'w', 'v', 'best', 'greedy'], lists: ['items'] },
+      viz: { pointers: [], lists: [], hide: ['items'], draw: SACK_VIZ },
       tests: `
 import random
 

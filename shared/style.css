@@ -90,3 +90,9 @@ svg.tline text.lab{text-anchor:end} svg.tline .bar{fill:var(--cell);stroke:var(-
 svg.tline .bar.pick{fill:var(--accent);stroke:var(--accent)} svg.tline .bar.skip{opacity:.3}
 svg.tline .bar.look{fill:var(--chg)} svg.tline .bar.clash{fill:var(--err);stroke:var(--bad)} svg.tline .bar.cur{stroke-width:2.5;stroke:var(--warn)}
 svg.tline line.lastf{stroke:var(--warn);stroke-width:2;stroke-dasharray:5 3} svg.tline text.lastf{fill:var(--warn);font-weight:700}
+svg.sack{max-width:440px} svg.sack text.lab{text-anchor:start;fill:var(--ink)} svg.sack .item{fill:var(--cell)}
+svg.sack .frame{fill:none;stroke:var(--mute);stroke-width:1} svg.sack .frame.cur{stroke:var(--warn);stroke-width:3}
+svg.sack text.took{text-anchor:start;fill:var(--accent);font-weight:700} svg.sack .layer{stroke:var(--card);stroke-width:1}
+svg.sack text.inbag{fill:#111;font-weight:700} svg.sack .bag{fill:none;stroke:var(--ink);stroke-width:2.5} svg.sack .bag.over{stroke:var(--bad)}
+svg.sack .capline{stroke:var(--mute);stroke-dasharray:4 3} svg.sack .capline.over{stroke:var(--bad);stroke-width:2}
+svg.sack text.overt{fill:var(--bad);font-weight:700} svg.sack text.val{fill:var(--accent);font-weight:700;font-size:12px}
