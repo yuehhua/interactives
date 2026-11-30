@@ -1,3 +1,106 @@
+// Live route graph for the step-through: every highlight is read from the function's own variables
+// (node, nxt, w, v, u, x, best, parent, route), so the picture moves exactly as the code does.
+const ROUTE_VIZ = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const NAMES = ['src', 'A', 'B', 'C', 'dst'];
+  const POS = { src: [24, 80], A: [140, 26], B: [140, 134], C: [240, 80], dst: [344, 80] };
+  const EDGES = [   // [from, to, cost, path, label position]
+    ['src', 'A', 1, 'M38 74 L124 34', [81, 46]],
+    ['src', 'B', 3, 'M38 86 L124 126', [81, 98]],
+    ['A', 'C', 5, 'M153 33 L224 71', [189, 44]],
+    ['A', 'dst', 9, 'M153 16 Q250 -8 331 70', [252, 2]],
+    ['B', 'C', 2, 'M153 127 L224 89', [189, 100]],
+    ['B', 'dst', 4, 'M153 144 Q250 168 331 90', [252, 160]],
+    ['C', 'dst', 6, 'M255 80 L326 80', [290, 72]],
+  ];
+  const nm = (x) => (typeof x === 'number' ? NAMES[x] : typeof x === 'string' ? x.replace(/^'(.*)'$/, '$1') : x);   // stop numbers (levels 1-3) or names (level 4; list cells arrive as 'src')
+  const table = (val) => {                                             // list or dict snapshot -> { stop: value }
+    const out = {};
+    if (val && val.list) val.list.forEach((x, i) => { out[NAMES[i]] = x; });
+    else if (val && val.dict) val.dict.forEach(([k, x]) => { out[nm(k)] = x; });
+    return out;
+  };
+  const shown = (x) => (x === 'inf' ? '∞' : x === null || x === undefined ? '' : String(x));
+  const edge = (a, b) => EDGES.find((e) => e[0] === a && e[1] === b);
+  const key = (e) => e[0] + '>' + e[1];
+  const add = (parent, tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    parent.append(n);
+    return n;
+  };
+
+  return function draw(s, prev, ctx) {
+    const V = s.vars;
+    const best = table(V.best), oldBest = prev ? table(prev.vars.best) : {};
+    const parent = table(V.parent);
+    const route = V.route && V.route.list ? V.route.list.map(nm) : null;
+    const walking = route && V.node !== undefined && V.node !== null;   // greedy walk, or walking back along parents
+    const cur = walking ? nm(V.node) : V.v !== undefined && V.v !== null ? nm(V.v) : null;
+
+    // the road being looked at right now
+    let tryE = null;
+    if (walking && V.nxt !== undefined && V.w !== undefined) {
+      const e = edge(nm(V.node), nm(V.nxt));
+      if (e && e[2] === V.w) tryE = e;                                   // only once nxt, w hold a real road
+    } else if (!walking && V.u !== undefined && V.u !== null && cur) {
+      const to = V.x !== undefined ? nm(V.x) : cur;                      // level 4 scans edges (u, x)
+      if (to === cur) tryE = edge(nm(V.u), cur) || null;
+    }
+    const routeE = new Set(), parE = new Set();
+    if (route) for (let i = 1; i < route.length; i++) {
+      const e = edge(route[i - 1], route[i]) || edge(route[i], route[i - 1]);
+      if (e) routeE.add(key(e));
+    }
+    for (const [to, from] of Object.entries(parent)) {
+      const e = from !== null && from !== undefined ? edge(nm(from), to) : null;
+      if (e) parE.add(key(e));
+    }
+
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 -14 368 194'); svg.setAttribute('class', 'gviz');
+    const defs = add(svg, 'defs', {});
+    for (const [id, cls] of [['gv-m', 'ah'], ['gv-ma', 'ah acc'], ['gv-mw', 'ah warn']]) {
+      const m = add(defs, 'marker', { id, viewBox: '0 0 8 8', refX: 6, refY: 4, markerWidth: 9, markerHeight: 9, markerUnits: 'userSpaceOnUse', orient: 'auto' });
+      add(m, 'path', { d: 'M0 0L8 4L0 8z', class: cls });
+    }
+    for (const e of EDGES) {
+      const k = key(e);
+      const cls = tryE === e ? 'try' : routeE.has(k) ? 'hot' : parE.has(k) ? 'par' : '';
+      const mk = cls === 'try' ? 'gv-mw' : cls ? 'gv-ma' : 'gv-m';
+      add(svg, 'path', { d: e[3], class: 'e ' + cls, 'marker-end': `url(#${mk})` });
+      add(svg, 'text', { x: e[4][0], y: e[4][1], class: 'w' + (cls === 'try' ? ' try' : '') }, e[2]);
+    }
+    const order = NAMES.indexOf(cur);
+    for (const n of NAMES) {
+      const [x, y] = POS[n];
+      const settled = route && !walking ? best[n] !== undefined || route.includes(n)
+        : walking ? route.includes(n) && n !== cur
+        : V.best !== undefined && order >= 0 && NAMES.indexOf(n) < order;
+      add(svg, 'circle', { cx: x, cy: y, r: 15, class: n === cur ? 'cur' : settled ? 'done' : '' });
+      add(svg, 'text', { x, y }, n);
+      if (V.best !== undefined) {
+        const b = shown(best[n]), changed = prev && prev.vars.best !== undefined && shown(oldBest[n]) !== b;
+        const wd = Math.max(22, 8 + 7 * b.length);
+        add(svg, 'rect', { x: x - wd / 2, y: y + 19, width: wd, height: 16, rx: 5, class: 'badge' + (changed ? ' chg' : '') });
+        add(svg, 'text', { x, y: y + 27, class: 'badge' }, b);
+      }
+    }
+
+    const zh = ctx && ctx.zh, parts = [];
+    if (cur) parts.push(zh ? `黃色：${walking ? 'node' : 'v'}` : `yellow: ${walking ? 'node' : 'v'}`);
+    if (tryE) parts.push(walking ? (zh ? '虛線：node → nxt' : 'dashed: node → nxt') : (zh ? '虛線：正在比較的路 u → v' : 'dashed: road u → v being compared'));
+    if (V.best !== undefined) parts.push(zh ? '站下方的數字：best[站]' : 'number under a stop: best[stop]');
+    if (parE.size) parts.push(zh ? '淡綠：parent[v] → v' : 'faded teal: parent[v] → v');
+    if (routeE.size) parts.push(zh ? '粗綠：route' : 'bold teal: route');
+    const box = document.createElement('div');
+    box.append(svg);
+    const lg = document.createElement('p'); lg.className = 'glegend'; lg.textContent = parts.join(' · ');
+    box.append(lg);
+    return box;
+  };
+})();
 const SVG = `<svg viewBox="0 -14 368 190" width="100%" style="max-width:420px;display:block;margin:8px 0" role="img" aria-label="Route graph: src to A cost 1, src to B 3, A to C 5, A to dst 9, B to C 2, B to dst 4, C to dst 6" fill="none" stroke="currentColor" stroke-width="1.4" font-size="12"><defs><marker id="ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor" stroke="none"/></marker></defs><line x1="38" y1="74" x2="124" y2="34" marker-end="url(#ah)"/><text x="81" y="50" fill="currentColor" stroke="none" text-anchor="middle">1</text><line x1="38" y1="86" x2="124" y2="126" marker-end="url(#ah)"/><text x="81" y="102" fill="currentColor" stroke="none" text-anchor="middle">3</text><line x1="153" y1="33" x2="224" y2="71" marker-end="url(#ah)"/><text x="189" y="48" fill="currentColor" stroke="none" text-anchor="middle">5</text><line x1="153" y1="127" x2="224" y2="89" marker-end="url(#ah)"/><text x="189" y="104" fill="currentColor" stroke="none" text-anchor="middle">2</text><line x1="255" y1="80" x2="326" y2="80" marker-end="url(#ah)"/><text x="290" y="76" fill="currentColor" stroke="none" text-anchor="middle">6</text><path d="M153 16 Q250 -8 331 70" marker-end="url(#ah)"/><text x="252" y="6" fill="currentColor" stroke="none" text-anchor="middle">9</text><path d="M153 144 Q250 168 331 90" marker-end="url(#ah)"/><text x="252" y="164" fill="currentColor" stroke="none" text-anchor="middle">4</text><circle cx="24" cy="80" r="15"/><text x="24" y="84" fill="currentColor" stroke="none" text-anchor="middle">src</text><circle cx="140" cy="26" r="15"/><text x="140" y="30" fill="currentColor" stroke="none" text-anchor="middle">A</text><circle cx="140" cy="134" r="15"/><text x="140" y="138" fill="currentColor" stroke="none" text-anchor="middle">B</text><circle cx="240" cy="80" r="15"/><text x="240" y="84" fill="currentColor" stroke="none" text-anchor="middle">C</text><circle cx="344" cy="80" r="15"/><text x="344" y="84" fill="currentColor" stroke="none" text-anchor="middle">dst</text></svg>`;
 const routeCommon = `
 import random
@@ -239,7 +342,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: why did the cheapest first road (cost 1) lead to a worse route than the dearer one (cost 3)? Which of the two greedy properties failed?',
       demo: 'DEMO_ARGS = ({0: [(1, 1), (2, 3)], 1: [(3, 5), (4, 9)], 2: [(3, 2), (4, 4)], 3: [(4, 6)], 4: []}, 0, 4)',
-      viz: { pointers: [], lists: ['route'] },
+      viz: { pointers: [], lists: ['route'], hide: ['roads'], draw: ROUTE_VIZ },
       tests: routeCommon + greedyTests,
     },
     {
@@ -270,7 +373,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: why is it safe to read best[u] without checking whether it is finished? What would go wrong if the stops were visited in a different order?',
       demo: 'DEMO_ARGS = (5, {0: [(1, 1), (2, 3)], 1: [(3, 5), (4, 9)], 2: [(3, 2), (4, 4)], 3: [(4, 6)], 4: []})',
-      viz: { pointers: ['v', 'u'], lists: ['best'] },
+      viz: { pointers: ['v', 'u'], lists: ['best'], hide: ['roads', 'into'], draw: ROUTE_VIZ },
       tests: routeCommon + fillTests,
     },
     {
@@ -309,7 +412,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: the table holds one answer per stop, but there are many routes. Why does remembering one parent per stop still recover a cheapest route?',
       demo: 'DEMO_ARGS = (5, {0: [(1, 1), (2, 3)], 1: [(3, 5), (4, 9)], 2: [(3, 2), (4, 4)], 3: [(4, 6)], 4: []})',
-      viz: { pointers: ['v', 'u', 'node'], lists: ['best', 'parent', 'route'] },
+      viz: { pointers: ['v', 'u', 'node'], lists: ['best', 'route'], hide: ['roads', 'into', 'parent'], draw: ROUTE_VIZ },
       tests: routeCommon + routeTests,
     },
     {
@@ -343,7 +446,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: the recurrence is the same one you used in the table: best[v] is the minimum over roads into v. Why is this the move from "try everything" to "solve each stop once"?',
       demo: `DEMO_ARGS = ({('src', 'A'): 1, ('src', 'B'): 3, ('A', 'C'): 5, ('A', 'dst'): 9, ('B', 'C'): 2, ('B', 'dst'): 4, ('C', 'dst'): 6}, ['src', 'A', 'B', 'C', 'dst'], 'src', 'dst')`,
-      viz: { pointers: [], lists: [] },
+      viz: { pointers: [], lists: [], hide: ['edges', 'order', 'best', 'parent'], draw: ROUTE_VIZ },
       tests: routeCommon + generalTests,
     },
   ],

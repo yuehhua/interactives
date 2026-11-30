@@ -1,3 +1,54 @@
+// Coin picture for the step-through, read from the function's own variables:
+// coins (the tray), c (the coin being tried), used (coins paid so far), amount and remaining.
+const COIN_VIZ = (() => {
+  const size = (v) => Math.round(26 + 7 * Math.log(Math.max(1, v)));   // bigger value, bigger coin
+  const coin = (v, cls, scale = 1) => {
+    const d = document.createElement('div');
+    d.className = 'coin ' + (cls || '');
+    const px = Math.round(size(v) * scale);
+    d.style.width = d.style.height = px + 'px';
+    d.textContent = v;
+    return d;
+  };
+  const row = (label, ...kids) => {
+    const r = document.createElement('div'); r.className = 'coinrow';
+    const l = document.createElement('div'); l.className = 'vname'; l.textContent = label; r.append(l);
+    const c = document.createElement('div'); c.className = 'coinset'; c.append(...kids); r.append(c);
+    return r;
+  };
+  const ints = (val) => (val && val.list ? val.list.filter(Number.isInteger) : []);
+
+  return function draw(s, prev, ctx) {
+    const V = s.vars, zh = ctx && ctx.zh;
+    const tray = ints(V.coins).slice().sort((a, b) => b - a);
+    if (!tray.length) return null;
+    const c = Number.isInteger(V.c) ? V.c : null;
+    const left = Number.isInteger(V.remaining) ? V.remaining : Number.isInteger(V.count) && Number.isInteger(V.amount) ? V.amount : null;   // greedy_count shrinks amount itself
+    const box = document.createElement('div'); box.className = 'coinviz';
+
+    // the tray: every denomination; the one being tried glows, coins that no longer fit fade out
+    box.append(row(zh ? '硬幣' : 'coins', ...tray.map((v) => coin(v, (v === c ? 'cur' : '') + (left !== null && v > left ? ' big' : '')))));
+
+    // the coins already paid, newest highlighted
+    if (V.used && V.used.list) {
+      const used = V.used.list, n = V.used.n, oldN = prev && prev.vars.used && prev.vars.used.n;
+      const kids = used.map((v, i) => coin(v, 'paid' + (oldN !== undefined && n > oldN && i === used.length - 1 && n === used.length ? ' new' : ''), 0.8));
+      if (n > used.length) { const m = document.createElement('span'); m.className = 'idx'; m.textContent = zh ? `另有 ${n - used.length} 枚` : `+${n - used.length} more`; kids.push(m); }
+      if (!n) { const m = document.createElement('span'); m.className = 'idx'; m.textContent = zh ? '（還沒付）' : '(nothing yet)'; kids.push(m); }
+      box.append(row(zh ? '已付' : 'used', ...kids));
+    }
+
+    // how much of the amount is paid
+    if (Number.isInteger(V.amount) && Number.isInteger(V.remaining) && V.amount > 0) {
+      const paid = V.amount - V.remaining, bar = document.createElement('div'); bar.className = 'paybar';
+      const f = document.createElement('div'); f.className = 'payfill'; f.style.width = (100 * paid / V.amount) + '%'; bar.append(f);
+      const t = document.createElement('div'); t.className = 'paytext';
+      t.textContent = zh ? `已付 ${paid}，還差 ${V.remaining}（共 ${V.amount}）` : `paid ${paid}, remaining ${V.remaining} of ${V.amount}`;
+      box.append(row(zh ? '金額' : 'amount', bar), t);
+    }
+    return box;
+  };
+})();
 const coinTests = (perf_budget) => `
 import random
 
@@ -84,7 +135,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: after taking a coin, what is left is one smaller coin-change problem. Why does that make the greedy step easy to repeat?',
       demo: 'DEMO_ARGS = ([50, 10, 5, 1], 68)',
-      viz: { pointers: ['c', 'remaining'], lists: ['used'] },
+      viz: { pointers: [], lists: [], hide: ['used', 'coins'], draw: COIN_VIZ },
       tests: coinTests(20000),
     },
     {
@@ -109,7 +160,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: what does "greedy" promise at each step, and why does smallest-first break that promise?',
       demo: 'DEMO_ARGS = ([50, 10, 5, 1], 68)',
-      viz: { pointers: ['c', 'remaining'], lists: ['used'] },
+      viz: { pointers: [], lists: [], hide: ['used', 'coins'], draw: COIN_VIZ },
       tests: coinTests(20000),
     },
     {
@@ -151,7 +202,7 @@ def first_counterexample(coins, limit):
 `,
       reflect: 'In one sentence: why can a coin system like 1, 5, 10, 50 never be beaten, while 1, 3, 4 can? What do the bigger coins have to do with the smaller ones?',
       demo: 'DEMO_ARGS = ([1, 3, 4], 8)',
-      viz: { pointers: ['amount', 'limit'], lists: ['coins'] },
+      viz: { pointers: ['amount', 'limit'], lists: ['best'], hide: ['coins'], draw: COIN_VIZ },
       tests: `
 def best(coins, a):
     t = [0] + [float("inf")] * a

@@ -52,10 +52,21 @@ def _snap_value(v):
         return v if len(v) <= 24 else v[:21] + "..."
     if isinstance(v, (list, tuple)):
         return {"list": [_cell(x) for x in v[:48]], "n": len(v)}
-    if isinstance(v, (dict, set)):
+    if isinstance(v, dict):
+        r = repr(v)
+        r = r if len(r) <= 50 else r[:47] + "..."
+        # entries let a lesson's own drawing read the dict; repr keeps the generic chip unchanged
+        return {"dict": [[_plain(k), _plain(x)] for k, x in list(v.items())[:48]], "n": len(v), "repr": r}
+    if isinstance(v, set):
         r = repr(v)
         return r if len(r) <= 50 else r[:47] + "..."
     return None
+
+
+def _plain(x):
+    if isinstance(x, str):
+        return x if len(x) <= 24 else x[:21] + "..."
+    return _cell(x)
 
 
 _VAL_ATTRS = ("val", "value", "data", "key")

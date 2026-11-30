@@ -151,6 +151,9 @@
     clearMarks(); if (!s.ret) mark(s.line, 'cur-line');
     const box = $('#viz'); box.innerHTML = '';
     box.append(el('div', 'vlabel', s.ret ? `${s.fn}() ${T('returns')}` : T('aboutToRun', s.fn, s.line)));
+    // A lesson may draw its own picture of the state (e.g. a graph); variables it draws can be hidden below.
+    if (v.draw) { const g = v.draw(s, prev, { zh: zh(), snaps: trace.snaps, i }); if (g) box.append(g); }
+    const hide = new Set(v.hide || []);
     if (s.nodes) {
       for (const ch of s.nodes.chains) {
         const row = el('div', 'vrow', el('div', 'vname', 'nodes')), chain = el('div', 'chain');
@@ -159,7 +162,7 @@
       }
       for (const t of s.nodes.trees) { const svg = drawNodeTree(t); if (svg) box.append(svg); }
     }
-    const names = Object.keys(s.vars), lists = names.filter((k) => s.vars[k] && s.vars[k].list);
+    const names = Object.keys(s.vars).filter((k) => !hide.has(k)), lists = names.filter((k) => s.vars[k] && s.vars[k].list);
     lists.sort((a, b) => (v.lists.indexOf(a) + 99) % 99 - (v.lists.indexOf(b) + 99) % 99);
     const ptrs = v.pointers.filter((k) => Number.isInteger(s.vars[k]));
     for (const name of lists) {
@@ -190,7 +193,7 @@
     const chips = el('div', 'chips');
     for (const k of names) if (!(s.vars[k] && s.vars[k].list)) {
       const x = s.vars[k], c = prev && prev.vars[k] !== undefined && !same(prev.vars[k], x);
-      chips.append(el('span', 'chip' + (c ? ' chg' : ''), `${k} = ${x === null ? 'None' : x}`));
+      chips.append(el('span', 'chip' + (c ? ' chg' : ''), `${k} = ${x === null ? 'None' : x.dict ? x.repr : x}`));
     }
     box.append(chips); $('#step').value = i; $('#steplabel').textContent = `${i + 1} / ${trace.snaps.length}`;
   }
