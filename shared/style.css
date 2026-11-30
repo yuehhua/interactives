@@ -96,3 +96,9 @@ svg.sack text.took{text-anchor:start;fill:var(--accent);font-weight:700} svg.sac
 svg.sack text.inbag{fill:#111;font-weight:700} svg.sack .bag{fill:none;stroke:var(--ink);stroke-width:2.5} svg.sack .bag.over{stroke:var(--bad)}
 svg.sack .capline{stroke:var(--mute);stroke-dasharray:4 3} svg.sack .capline.over{stroke:var(--bad);stroke-width:2}
 svg.sack text.overt{fill:var(--bad);font-weight:700} svg.sack text.val{fill:var(--accent);font-weight:700;font-size:12px}
+svg.dpcoin{max-width:440px} svg.dpcoin text.lab{text-anchor:start;font-weight:700;fill:var(--mute)}
+svg.dpcoin .tcell{fill:var(--cell);stroke:var(--line)} svg.dpcoin .tcell.chg{fill:var(--chg)} svg.dpcoin .tcell.cur{stroke:var(--warn);stroke-width:3}
+svg.dpcoin .tcell.src{stroke:var(--accent);stroke-width:2.5} svg.dpcoin .jump{fill:none;stroke:var(--accent);stroke-width:2}
+svg.dpcoin text.jumpt{fill:var(--accent);font-weight:700}
+svg.dpcoin .cn{fill:#d4b45a;stroke:#9a7b23;stroke-width:1.5} svg.dpcoin .cn.cur{stroke:var(--warn);stroke-width:2.5}
+svg.dpcoin text.cnt{fill:#3b2f0b;font:700 10px ui-monospace,monospace}

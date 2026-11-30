@@ -1,3 +1,95 @@
+// Table-of-coins picture for the step-through, read from the function's own variables:
+// C (fewest coins per amount), coins, a (the cell being filled), d (the coin tried last),
+// last and used (trace back). Under each filled cell sit the actual coins that make it.
+const DPCOIN_VIZ = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const add = (parent, tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    parent.append(n);
+    return n;
+  };
+  const coin = (svg, x, y, v, cls) => {
+    add(svg, 'circle', { cx: x, cy: y, r: 11, class: 'cn ' + (cls || '') });
+    add(svg, 'text', { x, y, class: 'cnt' }, v);
+  };
+  const ints = (val) => (val && val.list ? val.list : null);
+
+  return function draw(st, prev, ctx) {
+    const V = st.vars, zh = ctx && ctx.zh;
+    const coins = (ints(V.coins) || []).filter(Number.isInteger);
+    const C = ints(V.C);
+    if (!coins.length) return null;
+
+    if (!C) {   // the greedy cashier (level 3 starter): the coins it has taken so far, rebuilt from amount shrinking
+      const taken = [];
+      for (let j = 1; j <= ctx.i; j++) {
+        const a = ctx.snaps[j - 1].vars, b = ctx.snaps[j].vars;
+        if (ctx.snaps[j].fn === st.fn && Number.isInteger(a.amount) && Number.isInteger(b.amount) && b.amount < a.amount) taken.push(a.amount - b.amount);
+      }
+      const svg = document.createElementNS(NS, 'svg'), W = 400, H = 96;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'gviz dpcoin');
+      add(svg, 'text', { x: 4, y: 22, class: 'w lab' }, zh ? '硬幣' : 'coins');
+      coins.slice().sort((x, y) => y - x).forEach((v, k) => coin(svg, 70 + k * 30, 22, v, v === V.d ? 'cur' : ''));
+      add(svg, 'text', { x: 4, y: 62, class: 'w lab' }, zh ? '已付' : 'paid');
+      taken.forEach((v, k) => coin(svg, 70 + k * 26, 62, v));
+      if (Number.isInteger(V.amount)) add(svg, 'text', { x: 80 + Math.max(taken.length, 1) * 26, y: 62, class: 'w lab' }, zh ? `還差 ${V.amount}` : `${V.amount} left`);
+      const box = document.createElement('div'); box.append(svg);
+      return box;
+    }
+
+    const n = C.length, fin = (x) => Number.isInteger(x);
+    const last = ints(V.last);
+    const stack = (a) => {           // the coins behind C[a]: follow last[] if we have it, else any d with C[a-d] + 1 == C[a]
+      const out = [];
+      while (a > 0 && fin(C[a]) && out.length < 12) {
+        let d = last && Number.isInteger(last[a]) && last[a] > 0 ? last[a] : coins.find((c) => c <= a && fin(C[a - c]) && C[a - c] + 1 === C[a]);
+        if (!d) break;
+        out.push(d); a -= d;
+      }
+      return out;
+    };
+    const walking = V.used && V.used.list;
+    const a = Number.isInteger(V.a) ? V.a : null;
+    const d = !walking && Number.isInteger(V.d) && a !== null && V.d <= a ? V.d : null;
+    const stacks = C.map((_, k) => (k === 0 ? [] : stack(k)));
+    const tall = Math.max(1, ...stacks.map((x) => x.length));
+    const colW = Math.min(52, 372 / n), x0 = 24, top = 34, cellH = 26;
+    const W = 400, H = top + cellH + 16 + tall * 24 + (walking ? 44 : 16);
+    const X = (k) => x0 + k * colW + colW / 2;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'gviz dpcoin');
+    const old = prev && ints(prev.vars.C);
+
+    if (d !== null) {                // arrow: from cell a - d, pay one more coin d, land on cell a
+      const xs = X(a - d), xe = X(a), lift = 10 + Math.min(18, d * 4);
+      add(svg, 'path', { d: `M${xs} ${top - 2} C${xs} ${top - lift - 8}, ${xe} ${top - lift - 8}, ${xe} ${top - 4}`, class: 'jump' });
+      add(svg, 'text', { x: (xs + xe) / 2, y: top - lift - 10, class: 'w jumpt' }, `+${d}`);
+    }
+    C.forEach((x, k) => {
+      const cls = k === a ? 'cur' : d !== null && k === a - d ? 'src' : '';
+      const changed = old && JSON.stringify(old[k]) !== JSON.stringify(x);
+      add(svg, 'rect', { x: x0 + k * colW + 2, y: top, width: colW - 4, height: cellH, rx: 4, class: 'tcell ' + cls + (changed ? ' chg' : '') });
+      add(svg, 'text', { x: X(k), y: top + cellH / 2 }, x === 'inf' ? '∞' : String(x));
+      add(svg, 'text', { x: X(k), y: top + cellH + 9, class: 'w' }, k);
+      stacks[k].forEach((v, j) => coin(svg, X(k), top + cellH + 30 + j * 24, v, k === a ? 'cur' : ''));
+    });
+    add(svg, 'text', { x: 2, y: top + cellH / 2, class: 'w lab' }, 'C');
+    if (walking) {
+      const yU = H - 18;
+      add(svg, 'text', { x: 2, y: yU, class: 'w lab' }, 'used');
+      V.used.list.forEach((v, j) => coin(svg, x0 + 20 + j * 26, yU, v, 'paid'));
+    }
+    const box = document.createElement('div'); box.append(svg);
+    const lg = document.createElement('p'); lg.className = 'glegend';
+    lg.textContent = walking
+      ? (zh ? '黃框：a · 每格下方：組成 C[a] 的硬幣（依 last） · 下排：used' : 'yellow: a · under each cell: the coins behind C[a] (from last) · bottom: used')
+      : (zh ? '黃框：a · 弧線：從 C[a − d] 再付一枚 d · 每格下方：組成 C[a] 的硬幣' : 'yellow: a · arc: from C[a − d], pay one more coin d · under each cell: the coins behind C[a]');
+    box.append(lg);
+    return box;
+  };
+})();
 const ccCommon = `
 import random
 INF = float("inf")
@@ -113,7 +205,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: why is it safe to read C[a - d] while filling C[a]?',
       demo: 'DEMO_ARGS = ([1, 3, 4], 6)',
-      viz: { pointers: ['a', 'd'], lists: ['C'] },
+      viz: { pointers: ['a', 'd'], lists: ['C'], hide: ['coins', 'C'], draw: DPCOIN_VIZ },
       tests: ccCommon + ccCount('min_coins'),
     },
     {
@@ -144,7 +236,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: why does one remembered coin per amount recover a whole optimal list?',
       demo: 'DEMO_ARGS = ([1, 3, 4], 6)',
-      viz: { pointers: ['a'], lists: ['C', 'last', 'used'] },
+      viz: { pointers: ['a'], lists: ['last'], hide: ['coins', 'C', 'used'], draw: DPCOIN_VIZ },
       tests: ccCommon + ccWhich,
     },
     {
@@ -169,7 +261,7 @@ window.LESSON = {
 `,
       reflect: 'In one sentence: which of the two greedy properties holds for coin change, and which one fails for coins 1, 3, 4?',
       demo: 'DEMO_ARGS = ([1, 3, 4], 6)',
-      viz: { pointers: ['amount', 'count', 'd'], lists: [] },
+      viz: { pointers: ['amount', 'count', 'd'], lists: [], hide: ['coins', 'C'], draw: DPCOIN_VIZ },
       tests: ccCommon + ccCount('fewest'),
     },
   ],
