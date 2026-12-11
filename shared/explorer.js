@@ -105,7 +105,7 @@
           ghost = el('div', 'ghost', label ? label(pl) : src.textContent); document.body.append(ghost);
         }
         ghost.style.left = ev.clientX + 8 + 'px'; ghost.style.top = ev.clientY + 8 + 'px';
-        if (ev.clientY < 48) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 48) window.scrollBy(0, 14);   // reach far targets on small screens
+        if (ev.clientY < 24) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 24) window.scrollBy(0, 14);   // reach far targets on small screens
         const t = document.elementFromPoint(ev.clientX, ev.clientY), c = t && t.closest(targetSel);
         if (c !== tgt) { tgt = c; hover(c, pl); }
       };
