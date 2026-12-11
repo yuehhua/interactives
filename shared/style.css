@@ -210,3 +210,15 @@ svg.chart text{font-size:12px}
 .pouch.full{border-top-color:var(--accent)}
 .pouch .lbl{position:absolute;top:-2px;right:6px;transform:translateY(-50%);background:var(--card);border:1px solid var(--accent);border-radius:4px 4px 4px 12px;padding:0 .4rem;font-size:.7rem}
 .pouch .in{font-size:1.9rem;line-height:1;min-height:1.9rem}
+/* stack-matcher: tubes; circular-queue: ring */
+svg.stk{max-width:420px} svg.stk .tube{fill:none;stroke:var(--mute);stroke-width:2.5}
+svg.stk .it{fill:var(--cell);stroke:var(--mute);stroke-width:1.2} svg.stk .it.top{fill:var(--focus);stroke:var(--accent)} svg.stk .it.new{fill:var(--chg);stroke:var(--warn);stroke-width:2} svg.stk .it.bad{fill:var(--err);stroke:var(--bad)}
+svg.stk .ch{fill:var(--cell);stroke:var(--line)} svg.stk .ch.done{fill:var(--card)} svg.stk .ch.cur{fill:var(--chg);stroke:var(--warn);stroke-width:2.5}
+svg.stk text.toptag{text-anchor:start} svg.stk text.pusht{fill:var(--warn);font-weight:700;text-anchor:end}
+svg.stk text.okt,svg.qring text.okt{fill:var(--ok);font-weight:700} svg.stk text.badt,svg.qring text.badt{fill:var(--bad);font-weight:700}
+svg.stk .win{fill:var(--card);stroke:var(--accent);stroke-width:2} svg.stk .win.chg{fill:var(--chg)} svg.stk .winbar{stroke:var(--accent);stroke-width:1.5}
+svg.stk text.page{font-size:16px;font-weight:700} svg.stk text.act{fill:var(--accent);font-weight:700;font-size:12px}
+svg.qring{max-width:440px} svg.qring .slot{fill:var(--cell);stroke:var(--line);stroke-width:1.5} svg.qring .slot.on{fill:var(--focus);stroke:var(--accent)} svg.qring .slot.chg{stroke:var(--warn);stroke-width:3}
+svg.qring text.idx{font-size:9px} svg.qring text.hd{fill:var(--accent);font-weight:700} svg.qring text.tl{fill:var(--warn);font-weight:700}
+svg.qring text.lab{text-anchor:start;font-weight:700}
+svg.qring .tk{fill:var(--focus);stroke:var(--accent)} svg.qring .tk.front{stroke-width:3} svg.qring .tk.done{fill:var(--cell);stroke:var(--line)}
