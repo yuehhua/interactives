@@ -177,3 +177,8 @@ svg.chart .cur{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}svg.chart .
 .pouch{border:2px solid var(--line);border-radius:10px;min-height:64px;padding:.3rem .4rem;display:flex;flex-direction:column;gap:4px;background:var(--cell)}
 .pouch .lbl{font-size:.75rem;font-weight:700;color:var(--accent)}.pouch .in{font-size:.85rem}
 .pouch.full{border-color:var(--accent);background:var(--card)}.pouch.drop{border-style:dashed;border-color:var(--ok)}.pouch.hit{background:var(--focus);border-color:var(--ok)}
+/* memory is one horizontal line: never wrap the byte strip; scroll sideways inside it when it is too long */
+.bytes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.byte{flex:1 0 26px;width:auto;min-width:26px;max-width:46px;min-height:44px}
+.byte .v{font-size:.66rem;white-space:nowrap}
+.bytes.scrub{touch-action:pan-x}
