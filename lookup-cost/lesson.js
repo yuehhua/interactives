@@ -1,114 +1,57 @@
 window.LESSON = {
   id: 'lookup-cost',
+  kind: 'explorer',
   title: 'Why Structure Matters: Finding the Charger',
   topic: 'Introduction',
   intro: `You pack 30 items for a trip. Thrown loose into a plastic bag, finding the one charger means checking
     items one by one. Sorted into labelled pouches, you go straight to it. Same items, same question: the
-    <b>structure</b> changes how many steps the answer costs. You will count those steps for real.`,
+    <b>structure</b> changes how many steps the answer costs. Play with each picture, then answer the question under it.`,
   levels: [
     {
       id: 'scan',
-      title: 'The loose bag: scan every item',
-      entry: 'find_item',
-      brief: `Fill in the one blank: <b>is this the item we want?</b> Step through the demo, then open
-        <b>Scale it up</b>: the number of executed lines grows in proportion to the size of the bag.`,
-      hints: ['Compare <code>bag[i]</code> with <code>name</code>.'],
-      starter: `def find_item(bag, name):
-    """Return the position of name in the unsorted list bag, or -1."""
-    for i in range(len(bag)):
-        if False:   # TODO: replace False with the test "is bag[i] the item we want?"
-            return i
-    return -1
-`,
-      reflect: 'In one sentence: if the bag doubles, what happens to the number of steps in the worst case?',
-      demo: 'DEMO_ARGS = (["passport", "socks", "toothbrush", "charger", "camera", "hat"], "charger")',
-      viz: { pointers: ['i'], lists: ['bag'] },
-      tests: `
-def _chk(ns, bag, name, want):
-    got = need(ns, "find_item")(list(bag), name)
-    if got != want:
-        raise AssertionError(f"find_item({short(bag)}, {name!r}) returned {got}, expected {want}.")
-
-BAG = ["passport", "socks", "toothbrush", "charger", "camera", "hat"]
-def t_mid(ns): _chk(ns, BAG, "charger", 3)
-def t_first(ns): _chk(ns, BAG, "passport", 0)
-def t_last(ns): _chk(ns, BAG, "hat", 5)
-def t_missing(ns): _chk(ns, BAG, "umbrella", -1)
-def t_empty(ns): _chk(ns, [], "charger", -1)
-def t_perf(ns): _chk(ns, ["item%d" % i for i in range(2000)], "item1999", 1999)
-
-TESTS = [
-    ("finds the charger in the middle", "basic", t_mid),
-    ("finds the first item", "basic", t_first),
-    ("finds the last item", "edge", t_last),
-    ("missing item gives -1", "edge", t_missing),
-    ("empty bag", "edge", t_empty),
-    ("2,000 items: one pass, about n lines", "perf", t_perf, 10000),
-]
-`,
-      scale: {
-        entry: 'find_item', sizes: [30, 300, 3000],
-        gen: `def gen(n):
-    return (["item%d" % i for i in range(n)], "item%d" % (n - 1))`,
-        note: 'Searching for the last item. About ×10 more lines for ×10 more items: the cost is linear.',
-      },
+      title: 'The loose bag: check every item',
     },
     {
       id: 'index',
       title: 'Labelled pouches: build an index',
-      entry: 'find_indexed',
-      brief: `Pay a little once, save a lot every time: build a <b>dictionary</b> from item name to position, then look
-        items up with no loop at all. Fill in both blanks, then open <b>Scale it up</b> and compare with level 1.`,
-      hints: ['In the loop: <code>index[bag[i]] = i</code>.', 'Lookup: <code>return index.get(name, -1)</code>.'],
-      starter: `def build_index(bag):
-    """Return a dict mapping each item name to its position."""
-    index = {}
-    for i in range(len(bag)):
-        pass   # TODO: record where bag[i] lives
-    return index
-
-def find_indexed(index, name):
-    """Return the position of name, or -1. No loop allowed."""
-    return -1   # TODO: one dictionary lookup
-`,
-      reflect: 'In one sentence: what did you pay up front to make every later lookup cost one step?',
-      demo: 'DEMO_ARGS = ({"passport": 0, "socks": 1, "charger": 2}, "charger")',
-      viz: { pointers: [], lists: [] },
-      tests: `
-BAG = ["passport", "socks", "toothbrush", "charger", "camera", "hat"]
-def t_build(ns):
-    idx = need(ns, "build_index")(list(BAG))
-    if idx != {n: i for i, n in enumerate(BAG)}:
-        raise AssertionError(f"build_index returned {short(idx)}.")
-def t_find(ns):
-    idx = need(ns, "build_index")(list(BAG))
-    got = need(ns, "find_indexed")(idx, "charger")
-    if got != 3:
-        raise AssertionError(f"find_indexed(..., 'charger') returned {got}, expected 3.")
-def t_missing(ns):
-    idx = need(ns, "build_index")(list(BAG))
-    if need(ns, "find_indexed")(idx, "umbrella") != -1:
-        raise AssertionError("A missing item should give -1.")
-def t_perf(ns):
-    idx = {"item%d" % i: i for i in range(5000)}
-    need(ns, "find_indexed")(idx, "item4999")
-def t_build_perf(ns):
-    need(ns, "build_index")(["item%d" % i for i in range(3000)])
-
-TESTS = [
-    ("build_index maps names to positions", "basic", t_build),
-    ("find_indexed finds the charger", "basic", t_find),
-    ("missing item gives -1", "edge", t_missing),
-    ("a lookup among 5,000 items takes under 5 lines", "perf", t_perf, 5),
-    ("building the index is one pass", "perf", t_build_perf, 20000),
-]
-`,
-      scale: {
-        entry: 'find_indexed', sizes: [30, 300, 3000],
-        gen: `def gen(n):
-    return ({"item%d" % i: i for i in range(n)}, "item%d" % (n - 1))`,
-        note: 'The count does not move as the bag grows: constant cost per lookup.',
-      },
+    },
+    {
+      id: 'payoff',
+      title: 'When does the index pay off?',
     },
   ],
+  strings: {
+    predict: 'Predict:', right: 'Right.', notQuite: 'Not quite.',
+    items: ['passport', 'socks', 'toothbrush', 'charger', 'camera', 'hat', 'shirt', 'jeans', 'towel', 'sunscreen',
+      'umbrella', 'book', 'headphones', 'wallet', 'keys', 'glasses', 'shampoo', 'comb', 'pajamas', 'sandals',
+      'jacket', 'scarf', 'snacks', 'bottle', 'notebook', 'pen', 'medicine', 'tickets', 'adapter', 'laptop'],
+    scanLead: 'The bag has no order: the only way to find the charger is to check items one at a time from the start. <b>Drag the charger</b> to any spot in the bag and watch the cost change, then press Search to watch the scan.',
+    dragCharger: 'Drag the highlighted charger anywhere in the bag.',
+    search: 'Search for the charger', shuffle: 'Shuffle', worst: 'Put it last',
+    checks: (k, n) => `A scan checks <b>${k}</b> of ${n} items before it finds the charger.`,
+    checking: (k) => `checking item ${k}…`,
+    scanNote: 'Best case 1 check, worst case every item. Double the bag and the worst case doubles too: the cost grows in proportion to n.',
+    q1: 'The bag now holds 3,000 items and the charger is at the very bottom. How many items does the scan check?',
+    w1: 'All 3,000. With no structure, the worst case checks every item: n steps for n items.',
+    idxLead: 'Now pay once to add structure: give every item a labelled pouch. <b>Drag each item into the pouch with its name.</b> Every drop is one step of building the index. Then find something.',
+    pouchesTitle: 'Labelled pouches (the index)', looseTitle: 'Still loose',
+    built: (k, n) => `Building the index: <b>${k}</b> of ${n} items placed (${k} steps so far).`,
+    wrongPouch: (a, b) => `That pouch is labelled “${b}”, not “${a}”.`,
+    doneBuild: 'Index built. Now drag the search card onto the pouch it names.',
+    findCard: (x) => `find: ${x}`,
+    found: (x, k) => `Found ${x} in <b>1 step</b>: read the label, open the pouch. The loose bag would have checked <b>${k}</b> items.`,
+    resetIdx: 'Empty the pouches',
+    q2: 'With the index built for a 3,000-item bag, how many steps does it take to find the charger?',
+    q2a: '1', q2b: '1,500', q2c: '3,000',
+    w2: 'One: the label takes you straight to the pouch, however many pouches there are. The cost was paid once, when you built the index.',
+    payLead: 'Building the index costs n steps once; after that every lookup costs 1. Scanning costs up to n steps <b>every</b> time. Drag the sliders: how many lookups before the index wins?',
+    bagSize: 'Items in the bag', lookups: 'Lookups',
+    scanTotal: 'scan every time', idxTotal: 'build index, then look up',
+    totals: (a, b) => `scanning: <b>${a}</b> steps · index: <b>${b}</b> steps`,
+    payNote: 'This trade, paying up front for structure so that every later question is cheap, is what every data structure in this course does.',
+    q3: 'A clinic has 1,000 patient records and will look up 500 of them. About how many steps: scan each time, or build an index first?',
+    q3a: 'scan ≈ 500,000; index ≈ 1,500', q3b: 'scan ≈ 1,500; index ≈ 500,000', q3c: 'both ≈ 1,000',
+    w3: 'Scanning: up to 1,000 steps × 500 lookups = 500,000. Index: 1,000 steps to build + 500 lookups = 1,500.',
+    h3: 'Set the sliders above near 1,000 items and 500 lookups and read both totals.',
+  },
 };

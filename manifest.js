@@ -7,8 +7,10 @@ window.MANIFEST = [
     "blurb": "Count the steps of searching a loose bag versus a labelled one, and watch the gap grow with size.",
     "levelIds": [
       "scan",
-      "index"
-    ]
+      "index",
+      "payoff"
+    ],
+    "kind": "explorer"
   },
   {
     "id": "memory-strip",
