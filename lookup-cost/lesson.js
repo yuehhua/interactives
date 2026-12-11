@@ -23,7 +23,7 @@ window.LESSON = {
   strings: {
     predict: 'Predict:', right: 'Right.', notQuite: 'Not quite.',
     items: ['passport', 'socks', 'toothbrush', 'charger', 'camera', 'hat', 'shirt', 'jeans', 'towel', 'sunscreen',
-      'umbrella', 'book', 'headphones', 'wallet', 'keys', 'glasses', 'shampoo', 'comb', 'pajamas', 'sandals',
+      'umbrella', 'book', 'headphones', 'wallet', 'keys', 'glasses', 'shampoo', 'watch', 'pajamas', 'sandals',
       'jacket', 'scarf', 'snacks', 'bottle', 'notebook', 'pen', 'medicine', 'tickets', 'adapter', 'laptop'],
     scanLead: 'The bag has no order: the only way to find the charger is to check items one at a time from the start. <b>Drag the charger</b> to any spot in the bag and watch the cost change, then press Search to watch the scan.',
     dragCharger: 'Drag the highlighted charger anywhere in the bag.',

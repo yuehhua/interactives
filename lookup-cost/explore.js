@@ -3,6 +3,13 @@
 (() => {
   const { S, el, html, step, drag } = EX;
   const ITEMS = S('items'), CHARGER = ITEMS[3];
+  // One picture per item, in the same order as the item names (shared by both languages).
+  const ICONS = ['📘', '🧦', '🪥', '🔌', '📷', '🧢', '👕', '👖', '🛁', '🧴', '☂️', '📖', '🎧', '👛', '🔑',
+    '👓', '🧼', '⌚', '🩳', '🩴', '🧥', '🧣', '🍪', '🥤', '📓', '🖊️', '💊', '🎫', '🔋', '💻'];
+  const icon = (x) => ICONS[ITEMS.indexOf(x)];
+  // An item as an object: its picture with its name under it.
+  const thing = (cls, x, ...extra) => el('div', 'bitem ' + cls, ...extra, el('span', 'ico', icon(x)), el('span', 'nm', x));
+  const ghostOf = (x, prefix = '') => el('span', '', el('span', 'gico', icon(x)), ' ' + prefix + x);
   const shuffled = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // ---------------------------------------------------------------- 1. the loose bag
@@ -21,7 +28,7 @@
     const grid = el('div', 'bag'), out = el('p', 'facts');
     box.append(row, el('p', 'hint', S('dragCharger')), grid, out, el('p', 'stat', S('scanNote')));
     drag(grid, '.bitem', (c) => (c.dataset.x === CHARGER ? {} : null), '.bitem', {
-      label: () => CHARGER,
+      label: () => ghostOf(CHARGER),
       hover: (c) => grid.querySelectorAll('.bitem').forEach((x) => x.classList.toggle('drop', x === c)),
       drop: (c) => { stop(); const to = Number(c.dataset.k); bag = bag.filter((x) => x !== CHARGER); bag.splice(to, 0, CHARGER); draw(); },
     });
@@ -30,7 +37,7 @@
       const pos = bag.indexOf(CHARGER);
       bag.forEach((x, k) => {
         const checked = scanAt >= 0 && k <= scanAt;
-        const c = el('div', 'bitem' + (x === CHARGER ? ' target' : '') + (checked ? ' seen' : '') + (k === scanAt ? ' now' : ''), el('span', 'ad', k + 1), x);
+        const c = thing((x === CHARGER ? 'target' : '') + (checked ? ' seen' : '') + (k === scanAt ? ' now' : ''), x, el('span', 'ad', k + 1));
         c.dataset.k = k; c.dataset.x = x; grid.append(c);
       });
       out.innerHTML = timer ? S('checking', scanAt + 1) : S('checks', pos + 1, bag.length);
@@ -49,8 +56,8 @@
     const looseBox = el('div', 'bag'), pouches = el('div', 'pouches'), out = el('p', 'facts');
     box.append(el('div', 'xrow', rb), el('p', 'stat', S('looseTitle')), looseBox, el('p', 'stat', S('pouchesTitle')), pouches, out);
     const hl = (c) => pouches.querySelectorAll('.pouch').forEach((p) => p.classList.toggle('drop', p === c));
-    drag(looseBox, '.bitem', (c) => (c.classList.contains('findcard') ? null : { item: c.dataset.x }), '.pouch', {
-      label: (pl) => pl.item, hover: hl,
+    drag(looseBox, '.bitem', (c) => ({ item: c.dataset.x }), '.pouch', {
+      label: (pl) => ghostOf(pl.item), hover: hl,
       drop: (p, pl) => {
         if (p.dataset.x !== pl.item) { msg = S('wrongPouch', pl.item, p.dataset.x); return draw(); }
         placed.add(pl.item); loose = loose.filter((x) => x !== pl.item); msg = '';
@@ -59,16 +66,16 @@
       },
     });
     drag(looseBox, '.findcard', () => ({ q: query }), '.pouch', {
-      label: () => S('findCard', query), hover: hl,
+      label: () => el('span', '', el('span', 'gico', '🔍'), ' ' + S('findCard', query)), hover: hl,
       drop: (p) => { if (p.dataset.x !== query) { msg = S('wrongPouch', query, p.dataset.x); return draw(); } found = query; msg = ''; draw(); },
     });
     function draw() {
       looseBox.innerHTML = '';
-      loose.forEach((x) => { const c = el('div', 'bitem grab', x); c.dataset.x = x; looseBox.append(c); });
-      if (query) { const f = el('div', 'bitem grab findcard', S('findCard', query)); looseBox.append(f); }
+      loose.forEach((x) => { const c = thing('grab', x); c.dataset.x = x; looseBox.append(c); });
+      if (query) { const f = el('div', 'findcard', el('span', 'ico', '🔍'), el('span', 'nm', S('findCard', query))); f.dataset.q = query; looseBox.append(f); }
       pouches.innerHTML = '';
       for (const x of LABELS) {
-        const p = el('div', 'pouch' + (placed.has(x) ? ' full' : '') + (found === x ? ' hit' : ''), el('span', 'lbl', x), el('span', 'in', placed.has(x) ? '✓' : '…'));
+        const p = el('div', 'pouch' + (placed.has(x) ? ' full' : '') + (found === x ? ' hit' : ''), el('span', 'lbl', x), el('span', 'in', placed.has(x) ? icon(x) : ''));
         p.dataset.x = x; pouches.append(p);
       }
       if (found) out.innerHTML = S('found', found, order.indexOf(found) + 1);

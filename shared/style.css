@@ -192,3 +192,21 @@ svg.chart text{font-size:12px}
 .pouch .in{color:var(--ok);font-weight:700}.pouch:not(.full) .in{color:var(--mute);font-weight:400}
 .byte.slot{flex:1 0 54px;max-width:72px;min-height:48px}.byte.slot .v{font-size:.72rem}.byte.slot .ad{font-size:.58rem}
 .pol.freed{opacity:.5;border-style:dashed}.pol.freed .byte{background:transparent}
+/* lookup-cost: every item is an object with its own picture; pouches look like zip pouches; the search card is a tag */
+.bag{gap:6px}
+.bitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:68px;min-height:68px;padding:6px 4px 4px;border-radius:12px;font-size:.72rem;line-height:1.15;text-align:center}
+.bitem .ico{font-size:1.75rem;line-height:1}
+.bitem .nm{overflow-wrap:anywhere}
+.bitem .ad{left:5px;top:3px}
+.bitem.grab{padding-left:4px;border-style:solid;border-color:var(--line);box-shadow:0 2px 0 var(--line);cursor:grab}
+.bitem.grab:hover,.bitem.target:hover{transform:translateY(-2px)}
+.bitem.target{border-radius:12px;box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 35%,transparent)}
+.bitem.seen:not(.target) .ico{filter:grayscale(1);opacity:.45}
+.findcard{display:flex;align-items:center;gap:6px;padding:.35rem .9rem .35rem .5rem;background:var(--accent);color:var(--accent-ink);font-size:.85rem;font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);padding-left:20px}
+.findcard .ico{font-size:1.3rem}
+.ghost{display:flex;align-items:center;font-family:inherit}.ghost .gico{font-size:1.6rem;line-height:1}
+.pouch{position:relative;border-radius:8px 8px 26px 26px;border-top:5px dashed var(--line);min-height:84px;align-items:center;justify-content:center;padding:.9rem .4rem .5rem}
+.pouch.full{border-top-color:var(--accent)}
+.pouch .lbl{position:absolute;top:-2px;right:6px;transform:translateY(-50%);background:var(--card);border:1px solid var(--accent);border-radius:4px 4px 4px 12px;padding:0 .4rem;font-size:.7rem}
+.pouch .in{font-size:1.9rem;line-height:1;min-height:1.9rem}
