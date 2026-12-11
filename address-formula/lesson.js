@@ -1,0 +1,52 @@
+window.LESSON = {
+  id: 'address-formula',
+  kind: 'explorer',
+  title: 'Position by Formula: Why a[i] Is One Step',
+  topic: 'Memory model',
+  intro: `An array stores its elements side by side in one block. Because every element has the same size, the address
+    of element <i>i</i> is <b>computed</b>, not searched for: start at the base, skip <i>i</i> elements. The same idea, skipping
+    whole rows and then whole slices, finds a seat in a cinema and a voxel in a CT scan.`,
+  levels: [
+    {
+      id: 'one-d',
+      title: 'One dimension: base + i x size',
+    },
+    {
+      id: 'two-d',
+      title: 'Two dimensions: skip whole rows',
+    },
+    {
+      id: 'three-d',
+      title: 'Three dimensions: strides',
+    },
+  ],
+  strings: {
+    drag1: 'Drag along the array, or along its bytes.', drag2: 'Drag across the seats, or along the memory line below.', drag3: 'Drag across the slices, or along the memory line, or use the sliders.',
+    predict: 'Predict:', right: 'Right.', notQuite: 'Not quite.',
+    oneLead: 'The array <code>a</code> has 6 elements and starts at address <code>0x1000</code>. Pick an element and a type, and read its address off the formula. The yellow bytes are the ones the formula skips.',
+    type: 'Element type', bytesEach: (n) => `${n} ${n === 1 ? 'byte' : 'bytes'} each`,
+    addrOf: 'addr(a[i]) = base + i × size',
+    compute: 'Compute the address', walkTo: 'Walk from a[0]',
+    ops: (n) => `${n} ${n === 1 ? 'step' : 'steps'}`, computeOps: '1 multiply + 1 add',
+    oneNote: 'The work does not grow with i: that is the O(1) access every later structure relies on. It needs two things: one contiguous block, and every element the same size.',
+    q1: '<code>int a[6]</code> starts at <code>0x1000</code> (an int is 4 bytes). Where does <code>a[5]</code> start?',
+    w1: '0x1000 + 5 × 4 = 0x1000 + 20 = 0x1000 + 0x14 = 0x1014. Skip five ints, land on the sixth.',
+    h1: 'Each element is 4 bytes, so a[5] is 5 × 4 = 20 bytes past the base. Write 20 in hexadecimal.',
+    twoLead: 'Memory is one line, so a 2-D seating chart is stored <b>one row after another</b> (row-major). Drag to a seat: to reach row i, seat j, first skip i whole rows, then walk j seats in.',
+    rows: 'Rows', cols: 'Seats per row',
+    skipRows: 'skip whole rows', walkIn: 'walk in', target: 'the seat',
+    idx2: 'index(i, j) = i × n + j',
+    flatTitle: 'The same seats in memory (one line):',
+    q2: 'A cinema has 4 rows of 6 seats, stored row-major, rows and seats counted from 0. What is the flat index of seat <code>[2][3]</code>?',
+    w2: 'Skip 2 whole rows (2 × 6 = 12 seats), then walk 3 seats in: 12 + 3 = 15.',
+    h2: 'First skip whole rows: row 2 has 2 full rows before it, 6 seats each. Then walk in.',
+    threeLead: 'A CT scan is a stack of slices, each a grid of voxels: here 4 slices of 3 × 5. To reach voxel (d, h, w), skip d whole slices, then h whole rows, then walk w voxels. How far each step jumps is its <b>stride</b>.',
+    slice: (d) => `slice ${d}`,
+    skipSlices: 'skip whole slices', skipRows3: 'skip whole rows',
+    idx3: 'index(d, h, w) = d × (H × W) + h × W + w',
+    strides: (H, W) => `strides: d → H × W = ${H * W}, h → W = ${W}, w → 1`,
+    q3: 'A 6 × 4 × 8 volume (6 slices, each 4 rows of 8 voxels), stored the same way. What is the flat index of voxel <code>(d=3, h=2, w=1)</code>?',
+    w3: 'Strides are 4 × 8 = 32, 8 and 1: 3 × 32 + 2 × 8 + 1 = 96 + 16 + 1 = 113.',
+    h3: 'Work out the strides first: one slice is 4 × 8 voxels, one row is 8 voxels.',
+  },
+};

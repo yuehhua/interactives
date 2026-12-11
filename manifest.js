@@ -11,6 +11,45 @@ window.MANIFEST = [
     ]
   },
   {
+    "id": "memory-strip",
+    "path": "memory-strip/",
+    "topic": "Memory model",
+    "title": "Memory Is a Numbered Strip of Bytes",
+    "blurb": "Memory is one long strip of numbered bytes: declare variables and watch them claim bytes, read the same bytes as different types, and jump to any address in one step.",
+    "levelIds": [
+      "bytes",
+      "types",
+      "ram"
+    ],
+    "kind": "explorer"
+  },
+  {
+    "id": "address-formula",
+    "path": "address-formula/",
+    "topic": "Memory model",
+    "title": "Position by Formula: Why a[i] Is One Step",
+    "blurb": "Why reading a[i] costs one step: compute any element's address from base + i x size, then find seats in a 2-D cinema and voxels in a 3-D CT scan by skipping whole rows and slices.",
+    "levelIds": [
+      "one-d",
+      "two-d",
+      "three-d"
+    ],
+    "kind": "explorer"
+  },
+  {
+    "id": "array-doubling",
+    "path": "array-doubling/",
+    "topic": "Memory model",
+    "title": "Growing an Array: Doubling and Amortized O(1)",
+    "blurb": "A full array must be copied to grow. Push items under grow-by-one and grow-by-doubling, watch the copies pile up, and see why doubling makes the average push O(1).",
+    "levelIds": [
+      "push",
+      "total",
+      "amortized"
+    ],
+    "kind": "explorer"
+  },
+  {
     "id": "dynamic-array",
     "path": "dynamic-array/",
     "topic": "Arrays and memory",

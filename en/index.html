@@ -33,7 +33,7 @@
       a.innerHTML = '<p class="eyebrow"></p><h3></h3><p class="intro"></p><p class="vlabel"></p>';
       a.querySelector('.eyebrow').textContent = z.topic || m.topic;
       a.querySelector('h3').textContent = z.title || m.title; a.querySelector('.intro').textContent = z.blurb || m.blurb;
-      a.querySelector('.vlabel').textContent = I18N.t('progress', cleared(m), m.levelIds.length);
+      a.querySelector('.vlabel').textContent = I18N.t(m.kind === 'explorer' ? 'progressX' : 'progress', cleared(m), m.levelIds.length);
       cards.append(a);
     }
   }

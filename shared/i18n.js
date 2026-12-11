@@ -17,7 +17,8 @@
       confirmReset: 'Reset this level to the starting code?', copied: 'Copied. Paste it into your lab file.', selectAll: 'Select-all done: press Ctrl/Cmd+C.',
       siteTitle: 'Interactives', pill: 'Data Structures & Algorithms, TMU', h1: 'Learning algorithms by doing it',
       lead: 'Short, hands-on labs that run Python right in your browser. Nothing to install: your code runs on your own device. Progress is saved in this browser.',
-      progress: (a, b) => `${a} / ${b} levels cleared`, langBtn: '中文',
+      progress: (a, b) => `${a} / ${b} levels cleared`, langBtn: '中文', explorer: 'Explore', parts: 'Parts',
+      progressX: (a, b) => `${a} / ${b} checkpoints`,
     },
     zh: {
       allLabs: '← 所有互動練習', loadingPy: '正在載入 Python…', pyReady: 'Python 已就緒', pyFail: 'Python 載入失敗（請檢查網路連線）',
@@ -33,7 +34,8 @@
       confirmReset: '要把這一關重設為初始程式碼嗎？', copied: '已複製。請貼到你的實作檔案中。', selectAll: '已全選：請按 Ctrl/Cmd+C。',
       siteTitle: '互動練習', pill: '資料結構與演算法，臺北醫學大學', h1: '做中學演算法',
       lead: '簡短的動手練習，Python 直接在瀏覽器中執行。不需要安裝任何東西：程式碼在你自己的裝置上執行。進度會儲存在這個瀏覽器中。',
-      progress: (a, b) => `已通過 ${a} / ${b} 關`, langBtn: 'EN',
+      progress: (a, b) => `已通過 ${a} / ${b} 關`, langBtn: 'EN', explorer: '互動探索', parts: '段落',
+      progressX: (a, b) => `已答對 ${a} / ${b} 題`,
     },
   };
   // The language comes from the URL: /interactives/en/... or /interactives/zh/...

@@ -1,0 +1,53 @@
+window.LESSON = {
+  id: 'array-doubling',
+  kind: 'explorer',
+  title: 'Growing an Array: Doubling and Amortized O(1)',
+  topic: 'Memory model',
+  intro: `An array is one contiguous block, so it cannot simply get longer: when it is full, we must get a bigger block and
+    <b>copy</b> every element over. How much bigger decides everything. Grow by one slot and the copies pile up to about
+    n²/2; <b>double</b> the block and the total stays under 2n, so each push costs O(1) on average.`,
+  levels: [
+    {
+      id: 'push',
+      title: 'Push until it is full',
+    },
+    {
+      id: 'total',
+      title: 'Count every copy',
+    },
+    {
+      id: 'amortized',
+      title: 'Expensive moments, cheap average',
+    },
+  ],
+  strings: {
+    item: 'item', dragItem: 'Drag an item into either array below, or use the buttons to push into both.',
+    dragChart: 'Drag along a chart to read both curves at any n.', perAt: (a, b) => `average per push: +1 <b>${a}</b>, ×2 <b>${b}</b>`,
+    dragBars: 'Drag across the bars to inspect a push.', pushAt: (k, c, m) => `push #${k} cost <b>${c}</b>${c > 1 ? ` (1 write + ${c - 1} copies)` : ''} · average of the first ${k} pushes <b>${m}</b>`,
+    predict: 'Predict:', right: 'Right.', notQuite: 'Not quite.',
+    pushLead: 'Both arrays start with room for one element. Push items into them. When an array is full, it gets a new block and copies every element over: <b>+1</b> grows the block by one slot, <b>×2</b> doubles it.',
+    push1: 'Push 1', push10: 'Push 10', reset: 'Reset',
+    plus1: 'Grow by +1', times2: 'Grow by ×2',
+    statLine: (n, cap, last, total) => `items <b>${n}</b> · capacity <b>${cap}</b> · copied by the last push <b>${last}</b> · copies so far <b>${total}</b>`,
+    more: (k) => `+${k} more slots`,
+    legendFull: 'stored', legendCopied: 'copied just now', legendNew: 'just pushed', legendFree: 'free',
+    q1: 'With the <b>×2</b> rule, an array of capacity 8 holds 8 items. How many elements does the next push copy, and the push after that?',
+    q1a: '8, then 0', q1b: '8, then 9', q1c: '1, then 1',
+    w1: 'The full block of 8 is copied into a new block of 16, then the next 7 pushes find free room and copy nothing. Copies come in rare bursts.',
+    h1: 'A push copies only when the array is full. After doubling, how much free room is there?',
+    totalLead: 'Total copies after n pushes, for both rules. The dashed line is 2n. Pick how far to push.',
+    upTo: 'Push up to', totalCopies: 'total copies', perPush: 'copies per push (average)',
+    atN: (n, a, b) => `after ${n.toLocaleString('en-US')} pushes: +1 copied <b>${a.toLocaleString('en-US')}</b>, ×2 copied <b>${b.toLocaleString('en-US')}</b>`,
+    q2: 'After 1,000 pushes, about how many copies have been made in total: first with <b>×2</b>, then with <b>+1</b>?',
+    q2a: 'about 1,000 and about 500,000', q2b: 'about 500,000 and about 1,000', q2c: 'about 1,000 for both',
+    w2: '×2 copies 1 + 2 + 4 + … + 512 = 1,023, under 2n. +1 copies 1 + 2 + … + 999 ≈ 500,000, about n²/2. Same pushes, 500 times the work.',
+    h2: 'Set the chart above to 1,024 and read both curves at the end.',
+    amLead: 'The real cost of each push (one write, plus any copying) under ×2. Most pushes cost 1; a few spike. The line is the running average: total cost divided by pushes.',
+    pushes: 'pushes', cost: 'cost of this push', avg: 'average so far',
+    avgNow: (n, a) => `after ${n} pushes the average cost per push is <b>${a}</b>`,
+    amNote: 'This is <b>amortized analysis</b>: judge an operation by its average over a long run, not by its worst single moment. A spike of n copies only comes after n/2 cheap pushes, which pay for it in advance.',
+    q3: 'Under ×2, some pushes copy n items. Why is a push still O(1) on average?',
+    q3a: 'each big copy is paid for by the cheap pushes since the last one', q3b: 'copying is free', q3c: 'the array never becomes full',
+    w3: 'Between the copy at size n/2 and the copy at size n come n/2 pushes that copy nothing. Spread the n copies over them and each push pays a constant: amortized O(1).',
+  },
+};
