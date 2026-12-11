@@ -116,21 +116,24 @@
       window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
     });
   }
-  // Drag horizontally across the chart inside box (redrawn freely): pick(fraction 0..1) for the pointer's x
-  // within [x0, x1] of the chart's viewBox width W. Attach once per box, not per redraw.
-  function scrubX(box, W, x0, x1, pick) {
+  // Drag horizontally across the chart inside box (redrawn freely). The chart's svg carries its plot range
+  // in data-x0 / data-x1 (viewBox units); pick gets the pointer's fraction 0..1 of that range. Attach once per box.
+  function scrubX(box, pick) {
     box.classList.add('scrub');
     let on = false;
     const at = (e) => {
       const g = box.querySelector('svg'); if (!g) return;
-      const r = g.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W;
+      const r = g.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * g.viewBox.baseVal.width;
+      const x0 = Number(g.dataset.x0), x1 = Number(g.dataset.x1);
       pick(Math.max(0, Math.min(1, (x - x0) / (x1 - x0))));
     };
     box.addEventListener('pointerdown', (e) => { on = true; at(e); e.preventDefault(); });
     window.addEventListener('pointermove', (e) => { if (on) at(e); });
     window.addEventListener('pointerup', () => { on = false; });
   }
+  // Width for a chart drawn 1:1 in the page, so its labels keep their real size on phones.
+  const chartWidth = () => Math.max(280, Math.min(640, document.getElementById('app').clientWidth - 40));
 
   head(); renderNav();
-  window.EX = { L, S, el, html, svg, hex, step, zh, store, scrub, drag, scrubX };
+  window.EX = { L, S, el, html, svg, hex, step, zh, store, scrub, drag, scrubX, chartWidth };
 })();

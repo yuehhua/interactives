@@ -1,12 +1,20 @@
 window.LESSON = {
   id: 'array-doubling',
   kind: 'explorer',
-  title: 'Growing an Array: Doubling and Amortized O(1)',
+  title: 'Static and Dynamic Arrays: Doubling and Amortized O(1)',
   topic: 'Memory model',
-  intro: `An array is one contiguous block, so it cannot simply get longer: when it is full, we must get a bigger block and
+  intro: `A <b>static array</b> is one fixed block: its size is decided when it is created. A <b>dynamic array</b> can keep growing. But an array is one contiguous block, so it cannot simply get longer: when it is full, we must get a bigger block and
     <b>copy</b> every element over. How much bigger decides everything. Grow by one slot and the copies pile up to about
     n²/2; <b>double</b> the block and the total stays under 2n, so each push costs O(1) on average.`,
   levels: [
+    {
+      id: 'static',
+      title: 'Static array: a fixed block',
+    },
+    {
+      id: 'dynamic',
+      title: 'Dynamic array: size, capacity, and a block that moves',
+    },
     {
       id: 'push',
       title: 'Push until it is full',
@@ -21,6 +29,25 @@ window.LESSON = {
     },
   ],
   strings: {
+    stLead: '<code>int a[8]</code> asks for exactly 8 ints, side by side, and the size never changes. Right after the block, memory already belongs to something else: here another variable, <code>int b</code>. <b>Drag items into the array</b> until it is full, then try one more.',
+    dragStatic: 'Drag an item onto the array.', removeLast: 'Remove last',
+    stFacts: (n, c) => `a holds <b>${n}</b> of <b>${c}</b> slots. Its size was fixed when it was declared.`,
+    stFull: 'Full. The next bytes (0x1020) belong to <b>b</b>: a static array cannot grow into them, and cannot grow at all.',
+    stNote: 'Static arrays are simple and fast: one block, address by formula. The price is that you must know the size in advance.',
+    qs: '<code>int a[8]</code> is full. Where can a 9th element go?',
+    qsa: 'right after a[7], at 0x1020', qsb: 'nowhere in a: we need a bigger block somewhere else', qsc: 'a grows by itself',
+    ws: 'The bytes after a belong to b, and a static array never changes size. The only way out is a new, bigger block, plus copying: that is what a dynamic array automates.',
+    hs: 'Look at what lives at 0x1020.',
+    dragDyn: 'Drag items into the current block.',
+    dynLead: 'A dynamic array remembers three things: <b>where</b> its block is, its <b>size</b> (items stored) and its <b>capacity</b> (slots in the block). <b>Drag items in.</b> When size reaches capacity, it gets a new block twice as big, copies everything over, and frees the old one.',
+    dynHead: (a, n, c) => `data → <b>${a}</b> · size <b>${n}</b> · capacity <b>${c}</b>`,
+    curBlock: (a) => `current block at ${a}`, oldBlock: (a) => `old block at ${a}: freed`,
+    dynRoom: (k) => `${k} free ${k === 1 ? 'slot' : 'slots'} left before the next move.`,
+    dynMoved: (k, a, b) => `Full, so it moved: ${k} items copied from ${a} to ${b}. Every a[i] now has a new address.`,
+    dynNote: 'Size is what you use; capacity is what you have reserved. Keeping spare capacity is what makes most pushes cheap.',
+    qd: 'A dynamic array at <code>0x1000</code> has size 8 and capacity 8. You push one more item. Where is a[0] afterwards?',
+    qda: 'still at 0x1000', qdb: 'in a new, bigger block at a different address', qdc: 'at 0x1020, right after a[7]',
+    wd: 'The array moved: a new block, all items copied, the old block freed. So any address you saved before the push is now stale.',
     item: 'item', dragItem: 'Drag an item into either array below, or use the buttons to push into both.',
     dragChart: 'Drag along a chart to read both curves at any n.', perAt: (a, b) => `average per push: +1 <b>${a}</b>, ×2 <b>${b}</b>`,
     dragBars: 'Drag across the bars to inspect a push.', pushAt: (k, c, m) => `push #${k} cost <b>${c}</b>${c > 1 ? ` (1 write + ${c - 1} copies)` : ''} · average of the first ${k} pushes <b>${m}</b>`,

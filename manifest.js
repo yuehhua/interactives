@@ -42,25 +42,16 @@ window.MANIFEST = [
     "id": "array-doubling",
     "path": "array-doubling/",
     "topic": "Memory model",
-    "title": "Growing an Array: Doubling and Amortized O(1)",
-    "blurb": "A full array must be copied to grow. Push items under grow-by-one and grow-by-doubling, watch the copies pile up, and see why doubling makes the average push O(1).",
+    "title": "Static and Dynamic Arrays: Doubling and Amortized O(1)",
+    "blurb": "Meet the fixed-size static array and the dynamic array that tracks size, capacity and its block. A full array must be copied to grow. Push items under grow-by-one and grow-by-doubling, watch the copies pile up, and see why doubling makes the average push O(1).",
     "levelIds": [
+      "static",
+      "dynamic",
       "push",
       "total",
       "amortized"
     ],
     "kind": "explorer"
-  },
-  {
-    "id": "dynamic-array",
-    "path": "dynamic-array/",
-    "topic": "Arrays and memory",
-    "title": "Arrays: Index Formulas and Growing",
-    "blurb": "Compute a cinema seat's memory address, then fix an array that grows one slot at a time.",
-    "levelIds": [
-      "address",
-      "growth"
-    ]
   },
   {
     "id": "stack-matcher",

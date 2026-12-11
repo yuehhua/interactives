@@ -1,6 +1,6 @@
-:root{--bg:#f7f8fa;--card:#fff;--ink:#1c2430;--mute:#5c6878;--line:#dde2ea;--accent:#0f766e;--accent-ink:#fff;
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1c2430;--mute:#5c6878;--line:#dde2ea;--accent:#0f766e;--accent-ink:#fff;--onwarn:#fff;
 --ok:#15803d;--bad:#b91c1c;--warn:#b45309;--chg:#fde68a;--focus:#99f6e4;--cell:#eef2f6;--kw:#7c3aed;--str:#b45309;--num:#0369a1;--cm:#6b7280;--err:#fee2e2}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10151c;--card:#171e28;--ink:#e6ebf2;--mute:#9aa7b8;--line:#2a3441;--accent:#2dd4bf;--accent-ink:#06201d;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10151c;--card:#171e28;--ink:#e6ebf2;--mute:#9aa7b8;--line:#2a3441;--accent:#2dd4bf;--accent-ink:#06201d;--onwarn:#1f1300;
 --ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--chg:#5b4a0a;--focus:#0f5b53;--cell:#222c39;--kw:#c4b5fd;--str:#fbbf24;--num:#7dd3fc;--cm:#8b96a6;--err:#4a1d1d}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -149,7 +149,7 @@ svg.chart .ax{stroke:var(--mute);stroke-width:1}svg.chart .gl{stroke:var(--line)
 svg.chart text{fill:var(--mute);font:11px system-ui,sans-serif}svg.chart .l1{fill:none;stroke:var(--bad);stroke-width:2.5}svg.chart .l2{fill:none;stroke:var(--accent);stroke-width:2.5}
 svg.chart .ref{fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:4 4}
 .quiz{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}.qtext{margin:.2rem 0 .5rem}
-.qopts{display:flex;flex-wrap:wrap;gap:8px}.qopts .btn{font-family:ui-monospace,monospace}
+.qopts{display:flex;flex-wrap:wrap;gap:8px}
 .qopts .btn.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}.qopts .btn.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
 .qout{margin-top:8px;font-size:.92rem;min-height:1.4em}
 .scrub{touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
@@ -182,3 +182,13 @@ svg.chart .cur{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}svg.chart .
 .byte{flex:1 0 26px;width:auto;min-width:26px;max-width:46px;min-height:44px}
 .byte .v{font-size:.66rem;white-space:nowrap}
 .bytes.scrub{touch-action:pan-x}
+/* explorer polish: readable text on filled highlights in both themes, themed sliders, body font in quiz options, readable chart labels */
+.seat.pick,.flat span.pick,.bitem.target,.bitem.target .ad{color:var(--onwarn)}
+.bitem.seen.target,.bitem.seen.target .ad{color:var(--onwarn)}
+.bitem.findcard,.seg .btn.sel,.ghost{color:var(--accent-ink)}
+main.explorer input[type=range]{accent-color:var(--accent)}
+.qopts .btn{font-family:inherit}
+svg.chart text{font-size:12px}
+.pouch .in{color:var(--ok);font-weight:700}.pouch:not(.full) .in{color:var(--mute);font-weight:400}
+.byte.slot{flex:1 0 54px;max-width:72px;min-height:48px}.byte.slot .v{font-size:.72rem}.byte.slot .ad{font-size:.58rem}
+.pol.freed{opacity:.5;border-style:dashed}.pol.freed .byte{background:transparent}

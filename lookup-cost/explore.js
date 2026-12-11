@@ -68,7 +68,7 @@
       if (query) { const f = el('div', 'bitem grab findcard', S('findCard', query)); looseBox.append(f); }
       pouches.innerHTML = '';
       for (const x of LABELS) {
-        const p = el('div', 'pouch' + (placed.has(x) ? ' full' : '') + (found === x ? ' hit' : ''), el('span', 'lbl', x), el('span', 'in', placed.has(x) ? x : ''));
+        const p = el('div', 'pouch' + (placed.has(x) ? ' full' : '') + (found === x ? ' hit' : ''), el('span', 'lbl', x), el('span', 'in', placed.has(x) ? '✓' : '…'));
         p.dataset.x = x; pouches.append(p);
       }
       if (found) out.innerHTML = S('found', found, order.indexOf(found) + 1);
